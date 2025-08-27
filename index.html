@@ -10,11 +10,16 @@
     <!-- Font Awesome for dice and player piece icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* Dark mode colors */
         :root {
-            --color-primary: #33a35a;
-            --color-secondary: #f0f0f0;
-            --color-background: #e9e9e9;
-            --color-text: #2c3e50;
+            --color-primary: #1abc9c;
+            --color-secondary: #34495e;
+            --color-background: #2c3e50;
+            --color-text: #ecf0f1;
+            --color-card-bg: #4a667f;
+            --color-border: #95a5a6;
+            --color-start-finish-bg: #ecf0f1; /* White background for Start/Finish */
+            --color-start-finish-text: #34495e; /* Dark text for readability */
             --font-family: 'Montserrat', sans-serif;
         }
 
@@ -38,9 +43,9 @@
             align-items: center;
             max-width: 900px;
             width: 100%;
-            background-color: #fff;
+            background-color: var(--color-secondary);
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
             padding: 20px;
             box-sizing: border-box;
         }
@@ -61,14 +66,14 @@
             max-width: 500px;
             aspect-ratio: 1 / 1;
             position: relative;
-            background-color: #ccc;
-            border: 5px solid #fff;
+            background-color: var(--color-background);
+            border: 5px solid var(--color-text);
             border-radius: 10px;
         }
 
         .space {
             background-color: var(--color-primary);
-            color: #fff;
+            color: var(--color-secondary);
             border-radius: 8px;
             display: flex;
             flex-direction: column;
@@ -78,7 +83,7 @@
             font-weight: bold;
             text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
             position: relative;
-            border: 2px solid #fff;
+            border: 2px solid var(--color-text);
             user-select: none;
             cursor: default;
         }
@@ -106,7 +111,7 @@
             bottom: 0px;
             right: 0px;
             font-size: 0.8rem;
-            color: #fff;
+            color: var(--color-secondary);
             opacity: 0.7;
             transform-origin: center center;
             transition: transform 0.2s ease-in-out;
@@ -121,32 +126,24 @@
         .space[data-pos="11"] .arrow, .space[data-pos="12"] .arrow, .space[data-pos="13"] .arrow, .space[data-pos="14"] .arrow { transform: rotate(180deg); }
         .space[data-pos="15"] .arrow { transform: rotate(180deg); } /* This is the finish tile, no arrow needed */
         
-        #start-tile {
-            grid-area: 3 / 3;
-            background-color: #f7b731;
+        #start-tile, #finish-tile {
+            background-color: var(--color-start-finish-bg);
+            color: var(--color-start-finish-text);
             font-size: 1.5rem;
-            color: var(--color-text);
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        #finish-tile {
-            grid-area: 5 / 1;
-            background-color: #f7b731;
-            font-size: 1.5rem;
-            color: var(--color-text);
             border-radius: 10px;
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
+        #start-tile { grid-area: 3 / 3; }
+        #finish-tile { grid-area: 5 / 1; }
+
         .player-piece {
             width: 30px;
             height: 30px;
             border-radius: 50%;
-            border: 2px solid #fff;
+            border: 2px solid var(--color-text);
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
             position: absolute;
             z-index: 10;
@@ -155,7 +152,7 @@
             justify-content: center;
             align-items: center;
             font-size: 1.5rem;
-            color: #fff;
+            color: var(--color-text);
             text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
             font-weight: bold;
         }
@@ -179,6 +176,27 @@
         .space.flashing {
             animation: tile-flash 1s infinite;
         }
+        
+        /* New animation for shuffling tiles */
+        @keyframes shuffle-in {
+            0% {
+                transform: rotate(360deg) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: rotate(-10deg) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: rotate(0deg) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .space.shuffle {
+            animation: shuffle-in 1s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
+            opacity: 0; /* Initially hide the tiles */
+        }
 
         .controls {
             display: flex;
@@ -186,6 +204,13 @@
             align-items: center;
             margin-top: 20px;
             gap: 15px;
+        }
+        
+        /* New styling to move the dice above the board */
+        .game-container > .controls {
+            order: -1;
+            margin-bottom: 20px;
+            margin-top: 0;
         }
 
         .dice-container {
@@ -198,15 +223,15 @@
         .dice {
             width: 80px;
             height: 80px;
-            background-color: #e74c3c;
+            background-color: var(--color-primary);
             border-radius: 15px;
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 2.5rem;
-            color: #fff;
+            color: var(--color-secondary);
             font-weight: bold;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
             cursor: pointer;
             transition: transform 0.2s, background-color 0.3s;
             user-select: none;
@@ -214,7 +239,7 @@
 
         .dice:active {
             transform: scale(0.95);
-            background-color: #c0392b;
+            background-color: #16a085;
         }
 
         .action-message {
@@ -226,7 +251,7 @@
         
         button {
             background-color: var(--color-primary);
-            color: #fff;
+            color: var(--color-secondary);
             border: none;
             padding: 12px 24px;
             border-radius: 10px;
@@ -234,11 +259,11 @@
             font-weight: bold;
             cursor: pointer;
             transition: background-color 0.3s, transform 0.2s;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
         }
 
         button:hover {
-            background-color: #2e8b46;
+            background-color: #16a085;
         }
 
         button:active {
@@ -247,13 +272,23 @@
 
         #new-game-btn {
             background-color: #3498db;
+            color: var(--color-text);
         }
         #new-game-btn:hover {
             background-color: #2980b9;
         }
+        
+        #rules-btn {
+            background-color: var(--color-border);
+            color: var(--color-secondary);
+        }
+        #rules-btn:hover {
+            background-color: #7f8c8d;
+        }
 
+        /* Style for the temporary message box */
         .message-box {
-            background-color: rgba(0, 0, 0, 0.7);
+            background-color: rgba(0, 0, 0, 0.8);
             color: #fff;
             position: fixed;
             top: 50%;
@@ -265,6 +300,68 @@
             display: none; /* Hidden by default */
             z-index: 100;
         }
+        
+        /* New styles for the rules modal */
+        .rules-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+            display: none;
+        }
+
+        .rules-content {
+            background-color: var(--color-card-bg);
+            color: var(--color-text);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            text-align: left;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .rules-content h2 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--color-primary);
+        }
+        
+        .rules-content h3 {
+            margin-bottom: 5px;
+            color: var(--color-primary);
+        }
+        
+        .rules-content ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        .rules-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .rules-close-btn:hover {
+            color: #e74c3c;
+        }
+
 
         .player-info {
             width: 100%;
@@ -275,18 +372,18 @@
             gap: 10px;
         }
         .player-card {
-            background-color: var(--color-secondary);
+            background-color: var(--color-card-bg);
             padding: 15px;
             border-radius: 10px;
             text-align: center;
             width: 120px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
             transition: transform 0.3s;
         }
         .player-card.active {
             transform: scale(1.05);
             border: 2px solid var(--color-primary);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
         }
         .player-card .piece-icon {
             font-size: 1.5rem;
@@ -302,6 +399,22 @@
         }
         .settings-panel label, .settings-panel select, .settings-panel input {
             font-size: 1rem;
+            color: var(--color-text);
+        }
+        .settings-panel input[type="text"] {
+            background-color: #4a667f;
+            border: 1px solid var(--color-border);
+            border-radius: 5px;
+            padding: 8px;
+            color: var(--color-text);
+            text-align: center;
+        }
+        .settings-panel select {
+            background-color: #4a667f;
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+            border-radius: 5px;
+            padding: 8px;
         }
 
         .hidden {
@@ -318,12 +431,7 @@
 
 <div class="game-container">
     <h1>9, by Zubi</h1>
-    <div class="board">
-        <div id="start-tile" class="start-tile">START</div>
-        <div id="finish-tile" class="finish-tile">FINISH</div>
-        <!-- Spaces and players will be dynamically generated here by JavaScript -->
-    </div>
-
+    
     <div class="controls">
         <div id="settings-panel" class="settings-panel">
             <h2>Game Setup</h2>
@@ -336,7 +444,7 @@
                 </select>
             </div>
             <div id="player-type-settings">
-                <!-- Player type toggles will be added here -->
+                <!-- Player name inputs and type toggles will be added here -->
             </div>
             <button id="start-game-btn">Start Game</button>
         </div>
@@ -345,18 +453,49 @@
             <div class="player-info" id="player-info-container">
                 <!-- Player info cards will be added here -->
             </div>
-            <p>It's Player <span id="current-player-num"></span>'s turn!</p>
+            <p>It's <span id="current-player-name"></span>'s turn!</p>
             <div class="dice-container">
                 <button class="dice" id="dice-btn">Roll!</button>
                 <div class="action-message" id="action-message"></div>
             </div>
-            <button id="new-game-btn">New Game</button>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button id="rules-btn">Rules</button>
+                <button id="new-game-btn">New Game</button>
+            </div>
         </div>
+    </div>
+
+    <div class="board">
+        <div id="start-tile" class="start-tile">START</div>
+        <div id="finish-tile" class="finish-tile">FINISH</div>
+        <!-- Spaces and players will be dynamically generated here by JavaScript -->
     </div>
 </div>
 
 <div class="message-box" id="message-box">
     <p id="message-text"></p>
+</div>
+
+<!-- New Rules Modal -->
+<div id="rules-modal" class="rules-modal">
+    <div class="rules-content">
+        <button id="rules-close-btn" class="rules-close-btn">&times;</button>
+        <h2>Rules of 9, by Zubi</h2>
+        <h3>Objective</h3>
+        <p>Be the first player to reach the "FINISH" space.</p>
+        
+        <h3>Gameplay</h3>
+        <p>Players take turns rolling a special dice with values from 1 to 3. The player moves their piece forward by the number rolled. When a player lands on a numbered tile, a special action is triggered:</p>
+        
+        <ul>
+            <li>**+1, +2, +3:** Move forward by that number of spaces.</li>
+            <li>**-1, -2, -3:** Move backward by that number of spaces.</li>
+            <li>**x1:** Stay in your current spot.</li>
+            <li>**x2:** Roll the dice a second time and move by that new roll's number. Your turn ends after the second move.</li>
+        </ul>
+        
+        <p>The first player to land exactly on the "FINISH" tile wins the game. If you roll a number that takes you past the finish line, you stay on the tile before it until you roll the exact number needed to land on it.</p>
+    </div>
 </div>
 
 <script>
@@ -369,6 +508,9 @@
         const diceBtn = document.getElementById('dice-btn');
         const newGameBtn = document.getElementById('new-game-btn');
         const startGameBtn = document.getElementById('start-game-btn');
+        const rulesBtn = document.getElementById('rules-btn');
+        const rulesModal = document.getElementById('rules-modal');
+        const rulesCloseBtn = document.getElementById('rules-close-btn');
         const playerCountSelect = document.getElementById('player-count');
         const playerTypeSettings = document.getElementById('player-type-settings');
         const settingsPanel = document.getElementById('settings-panel');
@@ -377,6 +519,7 @@
         const actionMessage = document.getElementById('action-message');
         const messageBox = document.getElementById('message-box');
         const messageText = document.getElementById('message-text');
+        const currentPlayerNameEl = document.getElementById('current-player-name');
 
         let players = [];
         let currentPlayerIndex = 0;
@@ -387,7 +530,7 @@
         // The board path now consists of 15 spaces, based on the user's grid layout.
         const NUM_SPACES = 15;
         const TILE_VALUES = ['x1', 'x2', '-1', '-2', '-3', '+1', '+2', '+3'];
-        const PLAYER_COLORS = ['#3498db', '#e74c3c', '#2ecc71', '#9b59b6'];
+        const PLAYER_COLORS = ['#3498db', '#e74c3c', '#1abc9c', '#9b59b6'];
         const PLAYER_SYMBOLS = ['<i class="fas fa-plus-circle"></i>', '<i class="fas fa-minus-circle"></i>', '<i class="fas fa-times-circle"></i>', '<i class="fas fa-divide"></i>'];
         const BONUS_ACTIONS = {
             SWITCH_TILES: 'switch',
@@ -442,9 +585,10 @@
             const spaces = [];
             for (let i = 0; i < NUM_SPACES; i++) {
                 const space = document.createElement('div');
-                space.classList.add('space');
+                space.classList.add('space', 'shuffle'); // Add shuffle class
                 space.dataset.pos = i;
                 space.style.gridArea = `${pathCoordinates[i].row} / ${pathCoordinates[i].col}`;
+                space.style.animationDelay = `${i * 0.05}s`; // Stagger the animation
                 
                 const tileValue = TILE_VALUES[Math.floor(Math.random() * TILE_VALUES.length)];
                 space.textContent = tileValue;
@@ -462,16 +606,25 @@
             }
             // Add spaces to the board container
             spaces.forEach(space => board.appendChild(space));
+
+            // Return a promise that resolves when the animation is done
+            return new Promise(resolve => {
+                const animationDuration = (NUM_SPACES - 1) * 50 + 1000; // Calculate max animation time
+                setTimeout(() => {
+                    resolve();
+                }, animationDuration);
+            });
         }
 
         /**
          * Creates and returns a new player object.
          * @param {number} id The player's ID.
+         * @param {string} name The player's custom name.
          * @param {string} color The player's color.
          * @param {string} symbol The player's icon symbol (HTML).
          * @param {boolean} isHuman True if the player is human, false for computer.
          */
-        function createPlayer(id, color, symbol, isHuman) {
+        function createPlayer(id, name, color, symbol, isHuman) {
             const piece = document.createElement('div');
             piece.classList.add('player-piece');
             piece.style.backgroundColor = color;
@@ -480,6 +633,7 @@
 
             return {
                 id: id,
+                name: name,
                 position: -1, // -1 means on start tile
                 piece: piece,
                 color: color,
@@ -492,7 +646,8 @@
          * Updates the UI to show the current player's turn.
          */
         function updateTurnUI() {
-            document.getElementById('current-player-num').textContent = currentPlayerIndex + 1;
+            const currentPlayer = players[currentPlayerIndex];
+            currentPlayerNameEl.textContent = currentPlayer.name;
             document.querySelectorAll('.player-card').forEach((card, index) => {
                 card.classList.toggle('active', index === currentPlayerIndex);
             });
@@ -543,36 +698,6 @@
         }
 
         /**
-         * Calculates the new position after a dice roll and a board move.
-         * @param {number} currentPos The player's current position.
-         * @param {number} diceRoll The dice roll value.
-         * @returns {number} The final position.
-         */
-        function getFinalPosition(currentPos, diceRoll) {
-            let posAfterDice = currentPos + diceRoll;
-            if (posAfterDice >= NUM_SPACES - 1) return NUM_SPACES - 1;
-
-            const tile = board.querySelector(`[data-pos="${posAfterDice}"]`);
-            if (!tile) return posAfterDice;
-            
-            const tileValue = tile.dataset.value;
-            let boardMove = 0;
-
-            if (tileValue.startsWith('x')) {
-                const multiplier = parseInt(tileValue.substring(1));
-                boardMove = diceRoll * multiplier;
-            } else if (!isNaN(parseInt(tileValue))) {
-                boardMove = parseInt(tileValue);
-            }
-            
-            let finalPos = posAfterDice + boardMove;
-            if (finalPos < 0) finalPos = 0;
-            if (finalPos >= NUM_SPACES - 1) finalPos = NUM_SPACES - 1;
-
-            return finalPos;
-        }
-
-        /**
          * Checks for game-over condition (all players have finished).
          */
         function checkGameOver() {
@@ -588,48 +713,86 @@
          * Handles the player turn, including a dice roll and board move.
          * @param {number} roll The dice roll value.
          * @param {number} playerIndex The index of the player taking the turn.
+         * @param {boolean} isBonusRoll True if this is a secondary roll (e.g., from an x2 tile).
          */
-        function handlePlayerTurn(roll, playerIndex) {
+        function handlePlayerTurn(roll, playerIndex, isBonusRoll = false) {
             const currentPlayer = players[playerIndex];
             if (currentPlayer.hasFinished || gameOver) {
-                switchTurn();
+                if (!isBonusRoll) switchTurn();
                 return;
             }
 
-            actionMessage.textContent = `Player ${playerIndex + 1} rolled a ${roll}!`;
+            actionMessage.textContent = `${currentPlayer.name} rolled a ${roll}!`;
 
+            // Calculate the position after the dice move.
             // If the player is at the start, the roll moves them to space 0.
             let posAfterDice = (currentPlayer.position === -1) ? (roll - 1) : (currentPlayer.position + roll);
             
-            // Dice move
-            if (posAfterDice < 0) posAfterDice = 0;
+            // Check if the move takes them past the finish line
+            if (posAfterDice > NUM_SPACES - 1) {
+                // If so, they stay on the current tile (no move)
+                actionMessage.textContent = `Need to roll exactly to finish!`;
+                setTimeout(() => {
+                    if (!isBonusRoll) switchTurn();
+                }, 1000);
+                return;
+            }
+            
+            // Boundary check for the first move
+            posAfterDice = Math.max(0, Math.min(posAfterDice, NUM_SPACES - 1));
+
+            // Move the piece to the position after the dice roll
             movePiece(playerIndex, posAfterDice);
             
-            // Add flash animation to the landing tile after the dice roll
+            // Add flash animation to the landing tile
             const landingTile = board.querySelector(`[data-pos="${posAfterDice}"]`);
             if (landingTile) {
                 landingTile.classList.add('flashing');
             }
             
-            // Board move after a 3-second delay for animation
+            // Now, apply the tile-specific move after a delay for animation
             setTimeout(() => {
                 if (landingTile) {
                     landingTile.classList.remove('flashing');
                 }
-                const finalPos = getFinalPosition(currentPlayer.position, roll);
-                movePiece(playerIndex, finalPos);
+                
+                const tileValue = landingTile ? landingTile.dataset.value : '';
+                let finalPos = posAfterDice; // Assume final position is the same unless a tile modifies it
+                let turnEnds = true; // Turn ends by default after the move
 
+                if (tileValue === 'x1') {
+                    showMessage(`${currentPlayer.name} lands on x1 and stays put!`, 3000);
+                    // finalPos is unchanged, turnEnds is true
+                } else if (tileValue === 'x2') {
+                    // This is a bonus roll. The player rolls again and the turn ends after this second move.
+                    showMessage(`${currentPlayer.name} lands on x2 and rolls again!`, 3000);
+                    // Trigger a new dice roll for the same player, indicating it's a bonus roll.
+                    setTimeout(() => rollDice(true), 1500); // 1.5s delay before the second roll
+                    turnEnds = false; // Prevents immediate turn switch
+                } else if (tileValue.startsWith('+') || tileValue.startsWith('-')) {
+                    const boardMove = parseInt(tileValue);
+                    finalPos = posAfterDice + boardMove;
+                    finalPos = Math.max(0, Math.min(finalPos, NUM_SPACES - 1));
+                    
+                    movePiece(playerIndex, finalPos);
+                    showMessage(`${currentPlayer.name} moves to ${finalPos + 1}!`, 2000);
+                }
+
+                // Check for win condition after all moves are complete
                 if (finalPos === NUM_SPACES - 1) {
                     currentPlayer.hasFinished = true;
-                    showMessage(`Player ${playerIndex + 1} finished!`);
+                    showMessage(`${currentPlayer.name} finished!`);
                 }
                 
                 checkGameOver();
                 
-                // Switch turn after both moves are complete
-                setTimeout(switchTurn, 1000); // 1 second delay
+                // Switch turn after both moves are complete, but only if the turn is meant to end.
+                if (turnEnds) {
+                     setTimeout(switchTurn, 1000); // 1 second delay
+                }
             }, 3000); // 3-second delay
         }
+
 
         /**
          * Handles bonus actions.
@@ -679,15 +842,16 @@
 
         /**
          * Rolls the dice and handles the outcome.
+         * @param {boolean} isBonusRoll True if this is a secondary roll (e.g., from an x2 tile).
          */
-        function rollDice() {
+        function rollDice(isBonusRoll = false) {
             if (gameOver || bonusAction) return;
 
             // Add the rolling animation
             diceBtn.classList.add('rolling');
             
-            // 10% chance for a bonus action
-            const isBonus = Math.random() < BONUS_PROBABILITY;
+            // 10% chance for a bonus action, but not on a bonus roll
+            const isBonus = !isBonusRoll && Math.random() < BONUS_PROBABILITY;
 
             // Roll after a short delay to let the animation start
             setTimeout(() => {
@@ -698,34 +862,39 @@
                     handleBonus(randomBonus);
                 } else {
                     const roll = Math.floor(Math.random() * 3) + 1; // Dice roll 1-3
-                    handlePlayerTurn(roll, currentPlayerIndex);
+                    handlePlayerTurn(roll, currentPlayerIndex, isBonusRoll);
                 }
             }, 500); // 0.5s delay for the dice roll animation
         }
 
         /**
-         * Creates player type toggles in the settings panel.
+         * Creates player name inputs and type toggles in the settings panel.
          */
         function createPlayerTypeToggles() {
             playerTypeSettings.innerHTML = '';
             const playerCount = parseInt(playerCountSelect.value, 10);
             for (let i = 0; i < playerCount; i++) {
-                const toggle = document.createElement('div');
-                toggle.innerHTML = `
-                    <label for="player-type-${i}">Player ${i + 1}:</label>
+                const playerSetupDiv = document.createElement('div');
+                playerSetupDiv.style.display = 'flex';
+                playerSetupDiv.style.flexDirection = 'column';
+                playerSetupDiv.style.gap = '5px';
+                playerSetupDiv.innerHTML = `
+                    <label for="player-name-${i}">Player ${i + 1} Name:</label>
+                    <input type="text" id="player-name-${i}" value="Player ${i + 1}" />
+                    <label for="player-type-${i}">Player ${i + 1} Type:</label>
                     <select id="player-type-${i}">
                         <option value="human">Human</option>
                         <option value="computer">Computer</option>
                     </select>
                 `;
-                playerTypeSettings.appendChild(toggle);
+                playerTypeSettings.appendChild(playerSetupDiv);
             }
         }
 
         /**
          * Initializes the game.
          */
-        function initializeGame() {
+        async function initializeGame() {
             const playerCount = parseInt(playerCountSelect.value, 10);
             
             // Reset game state
@@ -741,8 +910,14 @@
             
             // Create players based on settings
             for (let i = 0; i < playerCount; i++) {
+                // This is the updated, more robust check for the player name
+                const playerNameInput = document.getElementById(`player-name-${i}`);
+                const playerName = playerNameInput && playerNameInput.value && playerNameInput.value.trim() !== '' 
+                                   ? playerNameInput.value.trim() 
+                                   : `Player ${i + 1}`;
+
                 const isHuman = document.getElementById(`player-type-${i}`).value === 'human';
-                const player = createPlayer(i, PLAYER_COLORS[i], PLAYER_SYMBOLS[i], isHuman);
+                const player = createPlayer(i, playerName, PLAYER_COLORS[i], PLAYER_SYMBOLS[i], isHuman);
                 players.push(player);
 
                 // Create player info cards
@@ -750,13 +925,14 @@
                 playerCard.classList.add('player-card');
                 playerCard.innerHTML = `
                     <div class="piece-icon" style="color: ${player.color};">${player.symbol}</div>
-                    <p>Player ${i + 1}</p>
-                    <p>Type: ${isHuman ? 'Human' : 'AI'}</p>
+                    <p style="color: ${player.color};">${player.name}</p>
                 `;
                 playerInfoContainer.appendChild(playerCard);
             }
             
-            generateBoard();
+            // Wait for the board to generate and animate before continuing
+            await generateBoard();
+
             updateTurnUI();
             
             settingsPanel.classList.add('hidden');
@@ -790,7 +966,13 @@
             settingsPanel.classList.remove('hidden');
             createPlayerTypeToggles(); // Re-create toggles for new game
         });
-        diceBtn.addEventListener('click', rollDice);
+        diceBtn.addEventListener('click', () => rollDice());
+        rulesBtn.addEventListener('click', () => {
+            rulesModal.style.display = 'flex';
+        });
+        rulesCloseBtn.addEventListener('click', () => {
+            rulesModal.style.display = 'none';
+        });
         playerCountSelect.addEventListener('change', createPlayerTypeToggles);
         window.addEventListener('resize', handleResize);
 
